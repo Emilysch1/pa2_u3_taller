@@ -14,7 +14,7 @@ public class FacturaService {
     private FacturaRepositoryImpl facturaRepositoryImpl;
 
     public void guardar(Factura factura){
-        factura.persist();
+       factura.persist();
        // this.facturaRepositoryImpl.persist(factura);
 
     }
