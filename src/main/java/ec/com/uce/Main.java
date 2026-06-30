@@ -1,9 +1,12 @@
 package ec.com.uce;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import ec.com.uce.application.service.FacturaService;
 import ec.com.uce.application.service.MailService;
 import ec.com.uce.application.service.ReporteService;
+import ec.com.uce.domain.model.Factura;
 import ec.com.uce.domain.model.Mail;
 import ec.com.uce.domain.model.Reporte;
 import io.quarkus.runtime.Quarkus;
@@ -21,41 +24,27 @@ public class Main {
     public static class App implements QuarkusApplication {
 
         @Inject
-        private MailService mailService;
-        @Inject
-        private ReporteService reporteService;
+        private FacturaService facturaService;
 
         @Override
         public int run(String... args) {
 
-            System.out.println("Prueba Mail y Reporte");
+            String nombreHilo = Thread.currentThread().getName();
+            System.out.println("Nombre del hilo Main: " + nombreHilo);
+            System.out.println("Id:" + Thread.currentThread().threadId());
 
-            // ===== MAIL =====
-            Mail mail = new Mail();
-            mail.setRemitente("emily@gmail.com");
-            mail.setDestinatario("juan@gmail.com");
-            mail.setAsunto("Reunión");
-            mail.setMensaje("Nos vemos mañana");
-            mail.setFecha(LocalDateTime.now());
+            System.out.println("Iniciando Servicio de Factura");
+            Factura fac = new Factura();
+            fac.setFecha(LocalDate.of(2026, 10, 9));
+            fac.setNumero("001-003");
+            fac.setRuc("122254756");
+            this.facturaService.guardar(fac);
 
+            Factura fac2 = this.facturaService.buscarPorId(1);
+            System.out.println(fac2.getNumero());
+            System.out.println(fac2.getRuc());
 
-            this.mailService.guardar(mail);
-
-            Mail mailBuscado = mailService.buscarPorId(mail.getId());
-            System.out.println("Asunto del Mail: " + mailBuscado.getAsunto());
-
-            // ===== REPORTE =====
-            Reporte reporte = new Reporte();
-            reporte.setTitulo("Reporte de Ventas");
-            reporte.setDescripcion("Ventas del mes de junio");
-            reporte.setAutor("Emily Chango");
-            reporte.setFecha(LocalDateTime.now());
-            reporte.setEstado("Generado");
-
-            this.reporteService.guardar(reporte);
-
-            Reporte reporteBuscado = reporteService.buscarPorId(reporte.getId());
-            System.out.println("Título del Reporte: " + reporteBuscado.getTitulo());
+            System.out.println("Fin del Servicio de Factura");
 
             return 0;
         }

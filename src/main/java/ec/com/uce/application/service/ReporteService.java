@@ -14,8 +14,10 @@ public class ReporteService {
     private ReporteRepositoryImpl reporteRepositoryImpl;
 
     public void guardar(Reporte reporte) {
+        String nombreHilo = Thread.currentThread().getName();
+        System.out.println("Nombre del ReporteService: " + nombreHilo);
+        System.out.println("Id:" + Thread.currentThread().threadId());
         reporte.persist();
-        // this.reporteRepositoryImpl.persist(reporte);
     }
 
     public Reporte buscarPorId(Integer id) {
