@@ -17,12 +17,12 @@ public class ReporteService {
         String nombreHilo = Thread.currentThread().getName();
         System.out.println("Nombre del ReporteService: " + nombreHilo);
         System.out.println("Id:" + Thread.currentThread().threadId());
-        reporte.persist();
+        this.reporteRepositoryImpl.persist(reporte);
     }
 
     public Reporte buscarPorId(Integer id) {
-        return Reporte.findById(id);
-        // return this.reporteRepositoryImpl.findById(id);
+       // return Reporte.findById(id);
+        return this.reporteRepositoryImpl.findById(id);
     }
 
 }

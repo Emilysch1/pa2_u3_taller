@@ -17,13 +17,13 @@ public class MailService {
         String nombreHilo = Thread.currentThread().getName();
         System.out.println("Nombre del MailService: " + nombreHilo);
         System.out.println("Id:" + Thread.currentThread().threadId());
-        mail.persist();
+        this.mailRepositoryImpl.persist(mail);
 
     }
 
     public Mail buscarPorId(Integer id) {
-        return Mail.findById(id);
-        // return this.mailRepositoryImpl.findById(id);
+        // return Mail.findById(id);
+        return this.mailRepositoryImpl.findById(id);
     }
 
 }
