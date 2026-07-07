@@ -20,10 +20,9 @@ public class FacturaServiceParalelo {
     @Inject
     private FacturaRepositoryImpl facturaRepositoryImpl;
     @Inject
-    private ReporteService reporteService;
+    private ReporteServiceTarea reporteServiceTarea;
     @Inject
-    private MailService mailService;
-
+    private MailServiceTarea mailServiceTarea;
 
     @MedirTiempo
     public void guardar(Factura factura) {
@@ -38,19 +37,25 @@ public class FacturaServiceParalelo {
         repo.setAutor("Emily Chango Q");
         repo.setTitulo("Extraño a mi ex");
         repo.setFecha(LocalDateTime.now());
-        ReporteServiceTarea reporteTarea = new ReporteServiceTarea(repo, reporteService);
-        Future<?> reporteFuture = executorService.submit(reporteTarea);
+        this.reporteServiceTarea.setReporte(repo);
+        // ReporteServiceTarea reporteTarea = new ReporteServiceTarea(repo,
+        // reporteService);
+        Future<?> reporteFuture = executorService.submit(reporteServiceTarea);
 
         Mail mail = new Mail();
         mail.setAsunto("Imprtamre");
         mail.setMensaje("Se a enviado el Mensaje");
         mail.setDestinatario("Emily");
         mail.setRemitente("Manuel Q");
-        MailServiceTarea mailTarea = new MailServiceTarea(mail, mailService);
-        Future<?> mailFuture = executorService.submit(mailTarea);
-
-        // Cerrar el proceso de ejecución, indicando que ya no se enviarán más tareas
-
+        this.mailServiceTarea.setMail(mail);
+        // MailServiceTarea mailTarea = new MailServiceTarea(mail, mailService);
+        Future<?> mailFuture = executorService.submit(mailServiceTarea);
+        try {
+            reporteFuture.get(); // .get es que tiene terminarse la tarea de reporte
+            mailFuture.get();
+        } catch (Exception e) {
+            // Cerrar el proceso de ejecución, indicando que ya no se enviarán más tareas
+        }
         executorService.shutdown();
     }
 }

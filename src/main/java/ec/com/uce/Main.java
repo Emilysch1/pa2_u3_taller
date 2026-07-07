@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import ec.com.uce.application.service.FacturaService;
+import ec.com.uce.application.service.FacturaServiceCompletableFuture;
 import ec.com.uce.application.service.FacturaServiceParalelo;
 import ec.com.uce.application.service.MailService;
 import ec.com.uce.application.service.ReporteService;
@@ -25,7 +26,7 @@ public class Main {
     public static class App implements QuarkusApplication {
 
         @Inject
-        private FacturaServiceParalelo facturaServiceParalelo;
+        private FacturaServiceCompletableFuture facturaServiceCompletableFuture;
 
         @Override
         public int run(String... args) {
@@ -39,7 +40,7 @@ public class Main {
             fac.setFecha(LocalDate.of(2026, 10, 9));
             fac.setNumero("003-008");
             fac.setRuc("12225475697");
-            this.facturaServiceParalelo.guardar(fac);
+            this.facturaServiceCompletableFuture.guardar(fac);
 
             System.out.println("Fin del Servicio de Factura");
 
