@@ -1,31 +1,29 @@
 package ec.com.uce.application.service;
 
 import jakarta.annotation.Priority;
-import jakarta.interceptor.Interceptor;
-
 import jakarta.interceptor.AroundInvoke;
-
+import jakarta.interceptor.Interceptor;
 import jakarta.interceptor.InvocationContext;
 
-@MedirTiempo // Vincula esta clase con la anotación de arriba
+@MedirTiempo // se pone la anotacion para que se ejecute el interceptor
 @Interceptor
 @Priority(1)
 public class MedirTiempoInterceptor {
 
     @AroundInvoke
-    public Object calcularTiempo(InvocationContext context) throws Exception {
-        String nombreMethod = context.getMethod().getName();
+    public Object medir(InvocationContext context) throws Exception {
+        System.out.println("Ejecutando interceptor para medir tiempo");
+        System.out.println("Metodo interceptado: " + context.getMethod().getName()); 
         long inicio = System.currentTimeMillis();
-        System.out.println("Inicio del " + nombreMethod);
 
-        try {
-            Object resultado = context.proceed();
-            return resultado;
-        } finally {
+        
+        Object resultado = context.proceed();
 
-            long fin = System.currentTimeMillis();
-            System.out.println("Fin del " + nombreMethod);
-            System.out.println("Tiempo: " + (fin - inicio) + " ms");
-        }
+        long fin = System.currentTimeMillis();
+
+        long tiempoTranscurrido = fin - inicio;
+        System.out.println("Tiempo transcurrido: " + tiempoTranscurrido + " ms");
+
+        return resultado;
     }
 }
