@@ -7,8 +7,10 @@ import java.util.List;
 
 import ec.com.uce.application.service.FacturaServiceCompletableFuture;
 import ec.com.uce.application.service.ReporteService;
+import ec.com.uce.application.service.VehiculoService;
 import ec.com.uce.domain.model.Factura;
 import ec.com.uce.domain.model.Reporte;
+import ec.com.uce.domain.model.Vehiculo;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
@@ -23,26 +25,33 @@ public class Main {
 
     public static class App implements QuarkusApplication {
 
-        @Inject
-        private ReporteService reportService;
+           @Inject
+        private VehiculoService vehiculoService;
 
         @Override
         public int run(String... args) {
-            List<Reporte> lsta = new ArrayList<>();
+            System.out.println("=== INICIANDO CARGA MASIVA DE VEHÍCULOS ===");
+            
+            List<Vehiculo> listaVehiculos = new ArrayList<>();
 
-            for (int i = 0; i < 10; i++) {
-                Reporte r = new Reporte();
-                r.setTitulo("Reporte" + i);
-                r.setDescripcion("Descripcion" + i);
-                r.setFecha(LocalDateTime.now());
+    
+            for (int i = 1; i <= 500; i++) {
+                Vehiculo v = new Vehiculo();
+                v.setPlaca("ABC-" + (1000 + i));
+                v.setMarca("Marca " + i);
+                v.setModelo("Modelo " + i);
+                v.setAño(2020 + (i % 6));
+                v.setCilindros(1600 + (i % 3) * 400);
 
-                lsta.add(r);
-
-        
+                listaVehiculos.add(v);
             }
-            this.reportService.guardarListaReportes(lsta);
+
+            
+            this.vehiculoService.guardarListaVehiculo(listaVehiculos);
+            
+            System.out.println("=== PROCESO DE VEHÍCULOS FINALIZADO ===");
             return 0;
         }
-
     }
 }
+    
