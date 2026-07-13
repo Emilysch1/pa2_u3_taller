@@ -1,16 +1,10 @@
 package ec.com.uce;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import ec.com.uce.application.service.FacturaServiceCompletableFuture;
 import ec.com.uce.application.service.ReporteService;
-import ec.com.uce.application.service.VehiculoService;
-import ec.com.uce.domain.model.Factura;
 import ec.com.uce.domain.model.Reporte;
-import ec.com.uce.domain.model.Vehiculo;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
@@ -25,33 +19,35 @@ public class Main {
 
     public static class App implements QuarkusApplication {
 
-           @Inject
-        private VehiculoService vehiculoService;
+        @Inject
+        private ReporteService reporteService;
 
         @Override
         public int run(String... args) {
-            System.out.println("=== INICIANDO CARGA MASIVA DE VEHÍCULOS ===");
-            
-            List<Vehiculo> listaVehiculos = new ArrayList<>();
 
-    
-            for (int i = 1; i <= 500; i++) {
-                Vehiculo v = new Vehiculo();
-                v.setPlaca("ABC-" + (1000 + i));
-                v.setMarca("Marca " + i);
-                v.setModelo("Modelo " + i);
-                v.setAño(2020 + (i % 6));
-                v.setCilindros(1600 + (i % 3) * 400);
+            String nombreHilo = Thread.currentThread().getName();
 
-                listaVehiculos.add(v);
+            System.out.println("Nombre del hilo MAIN: " + nombreHilo);
+            System.out.println("ID: " + Thread.currentThread().threadId());
+
+            List<Reporte> lista = new ArrayList<>();
+
+            for (int i = 0; i < 1000; i++) {
+
+                Reporte reporte = new Reporte();
+
+                reporte.setTitulo("Título " + i);
+                reporte.setDescripcion("Descripción " + i);
+                reporte.setAutor("Autor " + i);
+
+                lista.add(reporte);
             }
 
-            
-            this.vehiculoService.guardarListaVehiculo(listaVehiculos);
-            
-            System.out.println("=== PROCESO DE VEHÍCULOS FINALIZADO ===");
+            System.out.println("Cantidad de reportes: " + lista.size());
+
+            this.reporteService.guardarListaReporteParalelo(lista);
+
             return 0;
         }
     }
 }
-    

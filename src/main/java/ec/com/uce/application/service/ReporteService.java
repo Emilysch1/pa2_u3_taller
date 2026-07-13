@@ -1,6 +1,5 @@
 package ec.com.uce.application.service;
 
-
 import java.util.List;
 
 import ec.com.uce.domain.model.Reporte;
@@ -13,31 +12,45 @@ import jakarta.transaction.Transactional;
 @Transactional
 public class ReporteService {
 
-    @Inject
+      @Inject
     private ReporteRepositoryImpl reporteRepositoryImpl;
 
-    @MedirTiempo
     public void guardar(Reporte reporte) {
+
         String nombreHilo = Thread.currentThread().getName();
-        System.out.println("Nombre del ReporteService: " + nombreHilo);
-        System.out.println("Id:" + Thread.currentThread().threadId());
-        try{
-            Thread.sleep(3000);
-            this.reporteRepositoryImpl.persist(reporte);
-        }catch(Exception e){
-            System.err.println("Error al guardar reporte: " + e.getMessage());
+
+        System.out.println("Nombre del hilo ReporteService: " + nombreHilo);
+        System.out.println("ID: " + Thread.currentThread().threadId());
+
+        this.reporteRepositoryImpl.persist(reporte);
+    }
+
+    @Auditar
+    public void guardarListaReporte(List<Reporte> lista) {
+
+        System.out.println("Cantidad recibida en el servicio: " + lista.size());
+
+        for (Reporte reporte : lista) {
+            this.guardar(reporte);
         }
     }
 
-    @MedirTiempo
-    public void guardarListaReportes(List<Reporte> lista) {
-        for(Reporte r : lista) {
-            this.guardar(r);
-        }
+    @Auditar
+    public void guardarListaReporteParalelo(List<Reporte> lista) {
+
+        System.out.println("Cantidad recibida en paralelo: " + lista.size());
+
+        lista.parallelStream().forEach(reporte -> {
+
+            System.out.println(
+                    "Procesando en el hilo: "
+                            + Thread.currentThread().getName());
+
+            this.guardar(reporte);
+        });
     }
+
     public Reporte buscarPorId(Integer id) {
-        // return Reporte.findById(id);
         return this.reporteRepositoryImpl.findById(id);
     }
-
 }
