@@ -12,39 +12,33 @@ import jakarta.transaction.Transactional;
 @Transactional
 public class VehiculoService {
 
-    @Inject
+      @Inject
     private VehiculoRepositoryImpl vehiculoRepository;
 
     public void guardar(Vehiculo vehiculo) {
-        String nombreHilo = Thread.currentThread().getName();
-        System.out.println("Guardando en BD - Hilo: " + nombreHilo + " | Id: " + Thread.currentThread().threadId());
-        try {
-            this.vehiculoRepository.persist(vehiculo);
-        } catch(Exception e) {
-            System.err.println("Error al guardar: " + e.getMessage());
-        }
+        this.vehiculoRepository.persist(vehiculo);
     }
 
     @Auditar
-    public void guardarListaVehiculo(List<Vehiculo> lista) {
-        System.out.println("=== INICIANDO PROCESAMIENTO PARALELO (SIMULACIÓN DE ESPERA) ===");
+    public void guardarListaVehiculoSecuencial(List<Vehiculo> lista) {
 
-      
-        lista.parallelStream().forEach(v -> {
-            String nombreHiloParalelo = Thread.currentThread().getName();
-            System.out.println("Retraso simulado en hilo: " + nombreHiloParalelo);
-            try {
-                Thread.sleep(3); 
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+        System.out.println("=== PROCESAMIENTO SECUENCIAL ===");
+        System.out.println("Cantidad de vehículos: " + lista.size());
+
+        lista.stream().forEach(vehiculo -> {
+            this.guardar(vehiculo);
         });
+    }
 
-        System.out.println("=== ASENTANDO REGISTROS EN POSTGRESQL ===");
-        
-        for(Vehiculo v : lista) {
-            this.guardar(v);
-        }
+    @Auditar
+    public void guardarListaVehiculoParalelo(List<Vehiculo> lista) {
+
+        System.out.println("=== PROCESAMIENTO PARALELO FORK-JOIN ===");
+        System.out.println("Cantidad de vehículos: " + lista.size());
+
+        lista.parallelStream().forEach(vehiculo -> {
+            this.guardar(vehiculo);
+        });
     }
 
     public Vehiculo buscarPorId(Integer id) {

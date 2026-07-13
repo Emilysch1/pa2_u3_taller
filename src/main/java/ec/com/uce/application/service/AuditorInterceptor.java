@@ -26,7 +26,7 @@ public class AuditorInterceptor {
         long inicio = System.currentTimeMillis();
 
         System.out.println("Iniciando método: " + nombreMetodo);
-        // System.out.println("Argumentos: " + argumentos);
+     
 
         Object resultado = context.proceed();
 

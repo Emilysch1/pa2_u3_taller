@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ec.com.uce.application.service.ReporteService;
+import ec.com.uce.application.service.VehiculoService;
 import ec.com.uce.domain.model.Reporte;
+import ec.com.uce.domain.model.Vehiculo;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
@@ -20,32 +22,43 @@ public class Main {
     public static class App implements QuarkusApplication {
 
         @Inject
-        private ReporteService reporteService;
+        private VehiculoService vehiculoService;
 
         @Override
         public int run(String... args) {
 
-            String nombreHilo = Thread.currentThread().getName();
+            System.out.println("Nombre del hilo MAIN: "
+                    + Thread.currentThread().getName());
 
-            System.out.println("Nombre del hilo MAIN: " + nombreHilo);
-            System.out.println("ID: " + Thread.currentThread().threadId());
+            System.out.println("ID: "
+                    + Thread.currentThread().threadId());
 
-            List<Reporte> lista = new ArrayList<>();
+            List<Vehiculo> listaVehiculos = new ArrayList<>();
 
-            for (int i = 0; i < 1000; i++) {
+            for (int i = 0; i < 500_000; i++) {
 
-                Reporte reporte = new Reporte();
+                Vehiculo vehiculo = new Vehiculo();
 
-                reporte.setTitulo("Título " + i);
-                reporte.setDescripcion("Descripción " + i);
-                reporte.setAutor("Autor " + i);
+                vehiculo.setPlaca("ABC-" + i);
+                vehiculo.setMarca("Marca " + i);
+                vehiculo.setModelo("Modelo " + i);
+                vehiculo.setAño(2020);
+                vehiculo.setCilindros(4);
 
-                lista.add(reporte);
+                listaVehiculos.add(vehiculo);
             }
 
-            System.out.println("Cantidad de reportes: " + lista.size());
+            System.out.println(
+                    "Cantidad de vehículos creados: "
+                            + listaVehiculos.size());
 
-            this.reporteService.guardarListaReporteParalelo(lista);
+            // PRUEBA SECUENCIAL
+           /* this.vehiculoService
+                    .guardarListaVehiculoSecuencial(listaVehiculos);*/
+
+            // PRUEBA PARALELO
+            this.vehiculoService
+                    .guardarListaVehiculoParalelo(listaVehiculos);
 
             return 0;
         }
